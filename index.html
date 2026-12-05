@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CNPV Natação</title>
+<meta name="theme-color" content="#0B6E78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CNPV Natação">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>
+  (function () {
+    var sec = new URLSearchParams(location.search).get('app') === 'seccao';
+    var l = document.createElement('link'); l.rel = 'manifest'; l.href = sec ? 'manifest-seccao.webmanifest' : 'manifest.webmanifest';
+    document.head.appendChild(l);
+    if (sec) { document.title = 'CNPV Secção'; document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'CNPV Secção'; }
+  })();
+</script>
+<script src="config.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F6F8,#0E171D);--card:light-dark(#FFFFFF,#16232B);--ink:light-dark(#13222D,#E6EEF2);
+--mute:light-dark(#4A5B67,#9DB0BC);--line:light-dark(#DDE5EA,#26353F);--soft:light-dark(#EDF1F4,#1D2B34);
+--teal:light-dark(#0B6E78,#4FB7C1);--tealbg:light-dark(#E3F1F2,#123138);--amber:light-dark(#9A4A00,#F2B47A);
+--amberbg:light-dark(#FFF1E3,#3A2714);--amberbd:light-dark(#F2B47A,#8A5426);--green:light-dark(#1B6E3C,#6FD097);--greenbg:light-dark(#E6F4EB,#14301F);--red:light-dark(#B3261E,#F2B8B5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+.pad{padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.btn{height:48px;border-radius:12px;border:none;background:var(--teal);color:#fff;font-weight:600;font-size:16px;cursor:pointer;width:100%;display:grid;place-items:center;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--teal);color:var(--teal)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.link{background:none;border:none;color:var(--teal);font-weight:600;font-size:15px;cursor:pointer;min-height:44px;padding:0;text-align:left}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field textarea,.field select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+.big{font-size:24px!important;letter-spacing:.3em;text-align:center}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.ok{color:var(--green);font-size:14px;font-weight:600}
+.hint{font-size:14px;color:var(--mute)}
+h2.t{margin:0;font-size:22px}
+.hero{background:var(--teal);color:#fff;padding:36px 22px 30px;position:relative;overflow:hidden}
+.hero h1{margin:12px 0 2px;font-size:32px;line-height:1.05}
+.hero p{margin:0;opacity:.9}
+.hero svg{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:56px}
+.badge{width:56px;height:56px;border-radius:16px;background:#fff;color:#0B6E78;display:grid;place-items:center;font-weight:700;font-size:15px}
+.top{background:var(--card);padding:20px 18px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h2{margin:0;font-size:24px;line-height:1.1}
+.body{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.due{border:2px solid var(--amberbd)}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sum div{background:var(--card);border-radius:16px;padding:14px}.sum b{display:block;font-size:22px;white-space:nowrap}.sum span{font-size:13px;color:var(--mute)}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;background:var(--tealbg);color:var(--teal);display:grid;place-items:center;font-weight:700;flex:none}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.row>span:last-child{color:var(--ink);font-weight:500;text-align:right}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-due{background:var(--amberbg);color:var(--amber)}.p-ok{background:var(--greenbg);color:var(--green)}.p-ex{background:var(--tealbg);color:var(--teal)}.p-mute{background:var(--soft);color:var(--mute)}
+h3.sec{margin:6px 4px 0;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.calc{background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.calc div{display:flex;justify-content:space-between;gap:8px}.calc div span:last-child{white-space:nowrap}
+.calc .tot{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-weight:700}
+.list{background:var(--card);border-radius:16px}
+.li{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--soft)}
+.li:last-child{border-bottom:none}.li .v{font-weight:600;white-space:nowrap}
+table.p{width:100%;border-collapse:collapse;font-size:15px}
+table.p th,table.p td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--soft);white-space:nowrap}
+table.p th:first-child,table.p td:first-child{text-align:left}table.p th{font-size:13px;color:var(--mute);font-weight:600}
+table.p tr.me td{background:var(--tealbg);font-weight:700;color:var(--teal)}
+.months{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.months div{border-radius:8px;padding:6px 0;text-align:center;font-size:12px;background:var(--soft);color:var(--mute)}
+.months div.pg{background:var(--greenbg);color:var(--green);font-weight:600}.months div.na{opacity:.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:460px;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto}
+#tabs{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(10px + env(safe-area-inset-bottom))}
+#tabs button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;color:var(--mute);font-size:12px;font-weight:500;cursor:pointer}
+#tabs button[aria-current=page]{color:var(--teal);font-weight:600}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.loading{padding:40px 18px;text-align:center;color:var(--mute)}
+#tabs button{position:relative}
+.bdg[hidden]{display:none!important}
+.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#C2410C;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.urg{border:2px solid #C2410C}
+.urgtag{background:light-dark(#FDE7DC,#3A1E12);color:light-dark(#9A3412,#FDBA8C)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;flex:none}
+.bubbles{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:85%;padding:10px 12px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.bub small{display:block;font-size:12px;opacity:.8;margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--teal)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--tealbg);color:var(--teal);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.tag button{border:none;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;min-width:28px;min-height:28px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ENTRAR -->
+<section class="screen on" id="s-login">
+<div class="hero">
+<div class="badge">CNPV</div>
+<h1 id="hero-t">Natação CNPV</h1>
+<p id="hero-s">Clube Naval da Praia da Vitória</p>
+<svg viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 Q50 8 100 28 T200 28 T300 28 T400 28 V56 H0Z" fill="rgba(255,255,255,.15)"/><path d="M0 40 Q50 22 100 40 T200 40 T300 40 T400 40 V56 H0Z" fill="var(--bg)"/></svg>
+</div>
+
+<form class="pad" id="f-email" novalidate>
+<div><h2 class="t">Entrar</h2><div class="hint">Use o email que deu na inscrição.</div></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="o.seu@email.pt"></div>
+<div class="err" id="e-email" role="alert"></div>
+<button class="btn" type="submit">Continuar</button>
+</form>
+
+<form class="pad" id="f-code" novalidate hidden>
+<div><h2 class="t">Veja o seu email</h2><div class="hint" id="code-info"></div></div>
+<div class="field"><label for="code">Código de 6 algarismos</label><input id="code" class="big" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+<div class="err" id="e-code" role="alert"></div>
+<button class="btn" type="submit">Entrar</button>
+<button class="link" type="button" id="b-resend">Não recebi · enviar outro código</button>
+<button class="link" type="button" data-back>Usar outro email</button>
+</form>
+
+<form class="pad" id="f-pin" novalidate hidden>
+<div><h2 class="t">Código pessoal</h2><div class="hint" id="pin-info"></div></div>
+<div class="field"><label for="pin">O seu código pessoal (6 algarismos)</label><input id="pin" class="big" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></div>
+<div class="err" id="e-pin" role="alert"></div>
+<button class="btn" type="submit">Entrar</button>
+<button class="link" type="button" id="b-viaemail">Esqueci-me · entrar com código por email</button>
+<button class="link" type="button" data-back>Usar outro email</button>
+</form>
+
+<form class="pad" id="f-escolha" novalidate hidden>
+<div><h2 class="t">Como quer entrar da próxima vez?</h2><div class="hint">Neste aparelho pode criar um código pessoal e entrar logo. Num aparelho novo pedimos sempre o código por email.</div></div>
+<div class="card">
+<b>Criar código pessoal</b>
+<div class="field"><label for="np1">Novo código (6 algarismos)</label><input id="np1" class="big" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
+<div class="field"><label for="np2">Repita o código</label><input id="np2" class="big" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></div>
+<div class="hint">Não use datas de nascimento nem códigos fáceis como 123456.</div>
+<div class="err" id="e-np" role="alert"></div>
+<button class="btn" type="submit">Guardar código pessoal</button>
+</div>
+<button class="btn ghost" type="button" id="b-semPin">Prefiro receber sempre um código por email</button>
+</form>
+</section>
+
+<!-- APP -->
+<section class="screen" id="s-app">
+<div class="top"><div><h2 id="h-title"></h2><div class="hint" id="h-sub"></div></div><button class="link" type="button" id="b-defs" aria-label="Definições">Definições</button></div>
+<div class="body" id="view"></div>
+</section>
+
+<nav id="tabs" aria-label="Navegação principal"></nav>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="sheet"><div class="pad" id="m-body"></div></div></div>
+
+<script>
+{
+const CONF = window.CNPV_CONFIG || {};
+const APP = new URLSearchParams(location.search).get('app') === 'seccao' ? 'seccao' : 'praticante';
+const EMAIL_SECCAO = CONF.EMAIL_SECCAO || 'cnpv.nat@gmail.com';
+const BASE = location.pathname.replace(/[^/]*$/, '');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => (Number(v) || 0).toLocaleString('pt-PT', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+const store = {get(k){try{return localStorage.getItem(k)}catch(_){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(_){}}, del(k){try{localStorage.removeItem(k)}catch(_){}}};
+const K = {dev:'cnpv_dev', tok:'cnpv_tok_'+APP, email:'cnpv_email_'+APP};
+let dev = store.get(K.dev);
+if (!dev) { const a = new Uint8Array(24); crypto.getRandomValues(a); dev = Array.from(a, b => b.toString(16).padStart(2,'0')).join(''); store.set(K.dev, dev); }
+let token = store.get(K.tok), email = store.get(K.email) || '', dados = null, tab = null;
+
+async function call(fn, ...args) {
+  let r;
+  try {
+    const resp = await fetch(CONF.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+    r = await resp.json();
+  } catch (_) { throw new Error(navigator.onLine === false ? 'Sem ligação à internet.' : 'Não foi possível falar com o servidor. Tente de novo.'); }
+  if (r.err) {
+    if (r.err.includes('SESSAO')) { sairLocal(); throw new Error('A sua sessão terminou. Entre de novo.'); }
+    throw new Error(r.err);
+  }
+  return r.ok;
+}
+
+// ---------- Notificações (OneSignal) e instalação ----------
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+let osPronto = false, pushId = null, pedidoInstalar = null;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (CONF.ONESIGNAL_APP_ID) OneSignalDeferred.push(async OS => {
+  try {
+    await OS.init({ appId: CONF.ONESIGNAL_APP_ID, serviceWorkerPath: BASE.slice(1) + 'push/onesignal/OneSignalSDKWorker.js',
+      serviceWorkerParam: { scope: BASE + 'push/onesignal/' }, allowLocalhostAsSecureOrigin: true });
+    osPronto = true;
+    if (pushId) await OS.login(pushId);
+    OS.Notifications.addEventListener('permissionChange', () => { if (tab) render(); });
+  } catch (e) { console.warn('OneSignal', e); }
+});
+async function ligarPush() {
+  if (!CONF.ONESIGNAL_APP_ID || !token) return;
+  try { const r = await call('idNotificacoes', token); pushId = r.id; if (osPronto) OneSignalDeferred.push(OS => OS.login(pushId)); } catch (_) {}
+}
+function estadoPush() {
+  if (!CONF.ONESIGNAL_APP_ID) return 'off';
+  if (ios && !instalada()) return 'ios-instalar';
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return 'nao-suportado';
+  return Notification.permission;
+}
+function pedirPush(btn) {
+  busy(btn, true, 'Aguarde…');
+  OneSignalDeferred.push(async OS => {
+    try { await OS.Notifications.requestPermission(); if (pushId) await OS.login(pushId); } catch (_) {}
+    busy(btn, false); render();
+  });
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (tab) render(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; if (tab) render(); });
+function htmlPush() {
+  const st = estadoPush();
+  let h = '';
+  if (pedidoInstalar && !instalada()) h += `<div class="card"><b>Instalar a app no telemóvel</b><div class="hint">Fica com o ícone do CNPV no ecrã principal, como uma app normal.</div><button class="btn ghost" type="button" data-instalar>Instalar a app</button></div>`;
+  if (st === 'ios-instalar') h += `<div class="card"><b>Receber notificações no iPhone</b><ol style="margin:0;padding-left:20px;font-size:15px;display:flex;flex-direction:column;gap:4px"><li>No Safari, toque em <b>Partilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar ao ecrã principal</b> e depois <b>Adicionar</b>.</li><li>Abra a app pelo ícone CNPV, entre e ative as notificações.</li></ol><div class="hint">É preciso o iOS 16.4 ou mais recente.</div></div>`;
+  else if (st === 'default') h += `<div class="card"><b>Receber notificações no telemóvel</b><div class="hint">${APP === 'seccao' ? 'Saiba logo quando chega um comprovativo, um pedido ou uma mensagem.' : 'Saiba logo quando há um aviso da secção (por exemplo, uma aula cancelada) ou uma mensagem nova.'}</div><button class="btn" type="button" data-push>Ativar notificações</button></div>`;
+  else if (st === 'denied') h += `<div class="card"><b>Notificações bloqueadas</b><div class="hint">Para as receber, permita as notificações desta app nas definições do telemóvel ou do navegador.</div></div>`;
+  return h;
+}
+function ligarPushUI(v) {
+  v.querySelectorAll('[data-push]').forEach(b => b.onclick = () => pedirPush(b));
+  v.querySelectorAll('[data-instalar]').forEach(b => b.onclick = async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); try { await pedidoInstalar.userChoice; } catch (_) {} pedidoInstalar = null; render(); });
+}
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+function busy(btn, on, txt) { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt || 'Aguarde…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+
+// ---------- Entrar ----------
+if (APP === 'seccao') { $('hero-t').textContent = 'Natação CNPV · Secção'; $('hero-s').textContent = 'Área reservada à Secção de Natação'; }
+function mostrarForm(id) { ['f-email','f-code','f-pin','f-escolha'].forEach(f => $(f).hidden = f !== id); const i = $(id).querySelector('input'); if (i) setTimeout(() => i.focus(), 50); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); }
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { mostrarForm('f-email'); }));
+$('email').value = email;
+
+async function enviarCodigo(btn) {
+  const r = await call('pedirCodigo', email, APP);
+  if (!r.ok) throw new Error(r.erro);
+  $('code-info').textContent = 'Se ' + email + ' estiver registado, enviámos um código de 6 algarismos para esse email. É válido 10 minutos. Veja também o spam.';
+  $('code').value = ''; $('e-code').textContent = ''; mostrarForm('f-code');
+}
+$('f-email').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.submitter || $('f-email').querySelector('button');
+  email = $('email').value.trim().toLowerCase(); $('e-email').textContent = '';
+  busy(b, true);
+  try {
+    const st = await call('estadoInicial', email, dev, APP);
+    if (!st.ok) throw new Error(st.erro);
+    store.set(K.email, email);
+    if (st.pin) { $('pin-info').textContent = email; $('pin').value = ''; $('e-pin').textContent = ''; mostrarForm('f-pin'); }
+    else await enviarCodigo();
+  } catch (err) { $('e-email').textContent = err.message || 'Não foi possível continuar. Tente de novo.'; }
+  busy(b, false);
+});
+$('b-resend').addEventListener('click', async e => { try { await enviarCodigo(); $('e-code').textContent = ''; } catch (err) { $('e-code').textContent = err.message; } });
+$('b-viaemail').addEventListener('click', async () => { try { await enviarCodigo(); } catch (err) { $('e-pin').textContent = err.message; } });
+$('f-code').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('f-code').querySelector('button[type=submit]'); $('e-code').textContent = '';
+  const c = $('code').value.replace(/\D/g,''); if (c.length !== 6) { $('e-code').textContent = 'Escreva os 6 algarismos do email.'; return; }
+  busy(b, true);
+  try {
+    const r = await call('verificarCodigo', email, c, dev, APP);
+    if (!r.ok) throw new Error(r.erro);
+    token = r.token; store.set(K.tok, token);
+    if (!r.temPin && !r.pref) { $('np1').value = $('np2').value = ''; mostrarForm('f-escolha'); }
+    else entrarNaApp();
+  } catch (err) { $('e-code').textContent = err.message; }
+  busy(b, false);
+});
+$('f-pin').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('f-pin').querySelector('button[type=submit]'); $('e-pin').textContent = '';
+  busy(b, true);
+  try {
+    const r = await call('entrarComPin', email, $('pin').value.trim(), dev, APP);
+    if (!r.ok) { $('e-pin').textContent = r.erro; if (r.email) $('b-viaemail').focus(); }
+    else { token = r.token; store.set(K.tok, token); entrarNaApp(); }
+  } catch (err) { $('e-pin').textContent = err.message; }
+  busy(b, false);
+});
+$('f-escolha').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('f-escolha').querySelector('button[type=submit]');
+  const a = $('np1').value.trim(), c = $('np2').value.trim(); $('e-np').textContent = '';
+  if (!/^\d{6}$/.test(a)) { $('e-np').textContent = 'O código tem de ter 6 algarismos.'; return; }
+  if (a !== c) { $('e-np').textContent = 'Os dois códigos não são iguais.'; return; }
+  busy(b, true);
+  try { const r = await call('definirPin', token, a); if (!r.ok) throw new Error(r.erro); entrarNaApp('Código pessoal guardado. Da próxima vez entra com ele neste aparelho.'); }
+  catch (err) { $('e-np').textContent = err.message; }
+  busy(b, false);
+});
+$('b-semPin').addEventListener('click', async () => { try { await call('definirPreferencia', token, 'email'); } catch (_) {} entrarNaApp(); });
+
+function sairLocal() { token = null; store.del(K.tok); dados = null; tab = null; pushId = null; if (osPronto) OneSignalDeferred.push(OS => OS.logout()); $('tabs').style.display = 'none'; show('s-login'); mostrarForm('f-email'); }
+
+// ---------- Navegação ----------
+const ICON = {
+  inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  pag:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  precos:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  op:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  entradas:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  pessoas:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6"/>',
+  correcoes:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/>',
+  avisos:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>'
+};
+const TABS = APP === 'seccao'
+  ? [['entradas','Entradas'],['avisos','Avisos'],['msg','Mensagens'],['pessoas','Praticantes'],['correcoes','Correções']]
+  : [['inicio','Início'],['pag','Pagamentos'],['precos','Preçário'],['avisos','Avisos'],['msg','Mensagens']];
+$('tabs').style.gridTemplateColumns = 'repeat(' + TABS.length + ',minmax(0,1fr))';
+$('tabs').innerHTML = TABS.map(t => `<button type="button" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg>${t[1]}<span class="bdg" data-bdg="${t[0]}" hidden></span></button>`).join('');
+let resumo = {};
+async function atualizarResumo() {
+  try { resumo = await call(APP === 'seccao' ? 'resumoSeccao' : 'resumoPraticante', token); } catch (_) { return; }
+  const map = APP === 'seccao' ? {entradas: resumo.entradas, msg: resumo.mensagens} : {avisos: resumo.avisos, msg: resumo.mensagens};
+  document.querySelectorAll('[data-bdg]').forEach(b => { const n = map[b.dataset.bdg] || 0; b.hidden = !n; b.textContent = n > 9 ? '9+' : n; const btn = b.parentElement; btn.setAttribute('aria-label', btn.textContent.replace(/\d+\+?$/, '').trim() + (n ? ', ' + n + ' por ler' : '')); });
+  if (APP !== 'seccao' && tab === 'inicio' && dados) render();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (token && TABS.some(t => t[0] === h) && h !== tab) go(h); });
+function go(t) {
+  tab = t;
+  if (location.hash.slice(1) !== t) history.replaceState(null, '', location.pathname + location.search + '#' + t);
+  $('tabs').querySelectorAll('button').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  window.scrollTo(0,0); render(); if (token) atualizarResumo();
+}
+
+async function entrarNaApp(msg) {
+  show('s-app'); $('tabs').style.display = 'grid';
+  $('view').innerHTML = '<div class="loading">A carregar…</div>';
+  ligarPush();
+  const pedido = location.hash.slice(1);
+  if (APP === 'seccao') { $('h-title').textContent = 'Secção de Natação'; $('h-sub').textContent = email; go(TABS.some(t => t[0] === pedido) ? pedido : 'entradas'); if (msg) toast(msg); return; }
+  try {
+    dados = await call('obterFamilia', token);
+    const n = dados.pessoas.length;
+    $('h-title').textContent = 'Olá!'; $('h-sub').textContent = n > 1 ? 'A sua família no CNPV · ' + n + ' praticantes' : 'A sua inscrição no CNPV';
+    await atualizarResumo(); go(TABS.some(t => t[0] === pedido) ? pedido : 'inicio'); if (msg) toast(msg);
+  } catch (err) { $('view').innerHTML = '<div class="card"><b>Não foi possível carregar os seus dados.</b><div class="hint">' + esc(err.message) + '</div><button class="btn" type="button" id="b-retry">Tentar de novo</button></div>'; const r = $('b-retry'); if (r) r.onclick = () => entrarNaApp(); }
+}
+function toast(m) { const d = document.createElement('div'); d.className = 'card ok'; d.setAttribute('role','status'); d.textContent = m; $('view').prepend(d); setTimeout(() => d.remove(), 6000); }
+
+function render() {
+  const v = $('view');
+  if (APP === 'seccao') { ({entradas: vEntradas, avisos: vAvisosSec, msg: vMsgSec, pessoas: vPessoas, correcoes: vCorrecoes})[tab](v); return; }
+  if (!dados) return;
+  if (tab === 'inicio') { v.innerHTML = htmlUrgentes() + htmlPush() + htmlInicio(dados); v.querySelectorAll('[data-goav]').forEach(b => b.onclick = () => go('avisos')); ligarPushUI(v); }
+  else if (tab === 'avisos') vAvisosPrat(v);
+  else if (tab === 'msg') vMsgPrat(v);
+  else if (tab === 'pag') { v.innerHTML = htmlPagamentos(dados, true); ligarPagamentos(v); }
+  else if (tab === 'precos') { v.innerHTML = htmlPrecario(dados, true); ligarSocio(v); }
+}
+function htmlUrgentes() {
+  const u = (resumo.urgentes || []);
+  const m = resumo.mensagens || 0;
+  return u.map(a => `<button type="button" class="card urg" data-goav style="text-align:left;cursor:pointer;font:inherit;color:inherit"><span class="pill urgtag" style="align-self:flex-start">Aviso urgente</span><b>${esc(a.titulo)}</b><span class="link">Ver aviso</span></button>`).join('') +
+    (m ? `<button type="button" class="card" style="text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="document.querySelector('[data-tab=msg]').click()"><b>Tem ${m} mensagem${m > 1 ? 'ns' : ''} nova${m > 1 ? 's' : ''} da secção</b><span class="link">Abrir mensagens</span></button>` : '');
+}
+
+// ---------- Vistas de família (também usadas pela secção) ----------
+const plural = n => n + ' vez' + (n > 1 ? 'es' : '') + ' por semana';
+function descTexto(p) {
+  const d = p.desconto;
+  if (d.isento) return 'Isento de mensalidades';
+  if (!d.pct) return 'Sem desconto';
+  return d.pct + '% · ' + [d.familia && 'família', d.socio === 'S' && 'sócio'].filter(Boolean).join(' + ');
+}
+function htmlInicio(f) {
+  return `<div class="sum"><div><span>Pago e confirmado</span><b>${eur(f.totalPago)}</b>${f.totalVerificacao ? `<span>+ ${eur(f.totalVerificacao)} em verificação</span>` : ''}</div><div><span>Por pagar</span><b style="color:var(--amber)">${eur(f.totalFalta)}</b></div></div>
+  <h3 class="sec">${f.pessoas.length > 1 ? 'Praticantes' : 'Praticante'}</h3>` + f.pessoas.map(p => {
+    const pill = p.desconto.isento && !p.porPagar.total ? '<span class="pill p-ex">Isento de mensalidades</span>' : p.porPagar.total ? `<span class="pill p-due">Por pagar ${eur(p.porPagar.total)}</span>` : p.porPagar.aConfirmar ? '<span class="pill p-mute">Valores a confirmar pela secção</span>' : '<span class="pill p-ok">Em dia</span>';
+    return `<div class="card"><div class="who"><div class="av">${esc((p.nome || '?')[0])}</div><div><b>${esc(p.nome)}</b><div class="hint">N.º ${esc(p.ni || '—')}</div></div></div>
+    <div class="row"><span>Turma</span><span>${esc(p.turmas.length ? p.turmas.join(' + ') : p.turma || '—')}</span></div>
+    ${p.horario ? `<div class="row"><span>Horário</span><span>${esc(p.horario)}</span></div>` : ''}
+    ${p.prof ? `<div class="row"><span>Professor</span><span>${esc(p.prof)}</span></div>` : ''}
+    <div class="row"><span>Plano</span><span>${esc([p.vezes && plural(p.vezes), p.plano && p.plano.toLowerCase()].filter(Boolean).join(' · ') || 'a confirmar')}</span></div>
+    <div class="row"><span>Desconto</span><span>${esc(descTexto(p))}</span></div>
+    <div class="months">${['Set','Out','Nov','Dez','Jan','Fev','Mar','Abr','Mai','Jun'].map(m => { const s = (p.meses[m] || ''); return `<div class="${/^(p|\*)$/i.test(s) ? 'pg' : s === '-' ? 'na' : ''}" title="${/^(p|\*)$/i.test(s) ? 'Pago' : s === '-' ? 'Não aplicável' : 'Por pagar ou futuro'}">${m}</div>`; }).join('')}</div>
+    <div>${pill}</div></div>`;
+  }).join('');
+}
+function htmlPagamentos(f, interativo) {
+  let h = '';
+  f.pessoas.forEach((p, i) => {
+    if (!p.porPagar.itens.length) return;
+    h += `<div class="card due"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill p-due">Por pagar</span><b style="font-size:20px">${eur(p.porPagar.total)}</b></div>
+    <b>${esc(p.nome)}</b>
+    <div class="calc">${p.porPagar.itens.map(it => `<div><span>${esc(it.desc)}</span><span>${eur(it.valor)}</span></div>${it.descontoValor ? `<div style="color:var(--green)"><span>Desconto ${it.d}%</span><span>− ${eur(it.descontoValor)}</span></div>` : ''}`).join('')}<div class="tot"><span>Total</span><span>${eur(p.porPagar.total)}</span></div></div>
+    <div class="hint">Pagamento por transferência bancária. No descritivo escreva o nome do praticante e o seu n.º: <b style="color:var(--ink)">${esc(p.nome)} ${esc(p.ni)}</b>.</div>
+    ${p.porPagar.aConfirmar ? '<div class="hint">Parte dos valores tem de ser confirmada pela secção.</div>' : ''}
+    ${interativo ? `<button class="btn" type="button" data-comp="${i}">Enviar comprovativo</button>` : ''}</div>`;
+  });
+  if (!h) h = '<div class="card"><span class="pill p-ok" style="align-self:flex-start">Nada por pagar</span><div class="hint">Não há valores em falta neste momento.</div>' + (interativo ? '<button class="btn ghost" type="button" data-comp="0">Enviar um comprovativo</button>' : '') + '</div>';
+  f.pessoas.forEach(p => { if (p.seguinte) h += `<div class="card"><div class="row"><span>Próximo · ${esc(p.nome.split(' ')[0])}</span><span>${esc(p.seguinte.desc)}</span></div><div class="row"><span>Valor</span><span>${eur(p.seguinte.valor)}${p.seguinte.alt ? ' <span class="hint">(ou ' + eur(p.seguinte.alt) + ' por mês)</span>' : ''}</span></div></div>`; });
+  h += '<h3 class="sec">Tem direito a desconto?</h3>' + f.pessoas.map(p => {
+    const d = p.desconto, tag = d.isento ? '<span class="pill p-ex">Isento</span>' : d.pct ? `<span class="pill p-ok">Sim · ${d.pct}%</span>` : '<span class="pill p-due">Não</span>';
+    const outros = f.pessoas.filter(x => x !== p).map(x => x.nome.split(' ')[0]);
+    const mot = d.isento ? 'Isento de mensalidades: paga apenas a inscrição.' : !d.pct ? 'Não tem familiar direto inscrito nem é sócio confirmado.' :
+      [d.familia && ('5% de família' + (outros.length ? ' (' + outros.join(', ') + ' também inscrit' + (outros.length > 1 ? 'os' : 'o/a') + ')' : '')), d.socio === 'S' && '5% de sócio'].filter(Boolean).join(' + ') + '.';
+    const pend = (f.pedidosSocio || []).includes(String(p.ni)) || d.socio === 'Pendente';
+    const ask = !d.isento && d.socio !== 'S' ? (pend ? '<div class="hint" style="color:var(--amber)">Pedido de sócio enviado · aguarda confirmação da secção.</div>' :
+      interativo ? `<div style="border-top:1px solid var(--soft);padding-top:10px"><b>É sócio do Clube Naval?</b><div class="hint">${d.familia ? 'Acumula mais 5% (fica com 10%).' : 'Se for, tem 5% de desconto.'}</div><button class="btn ghost" type="button" data-goprec style="margin-top:8px">Indicar n.º de sócio</button></div>` : '') : '';
+    return `<div class="card"><div class="row"><span style="color:var(--ink);font-weight:600">${esc(p.nome)}</span>${tag}</div><div class="hint">${esc(mot)}</div>${ask}</div>`;
+  }).join('');
+  h += '<h3 class="sec">Histórico</h3><div class="list">' + f.pessoas.map(p => p.pagamentos.length ? p.pagamentos.map(x =>
+    `<div class="li"><div><div>${esc(p.nome.split(' ')[0])} · ${esc(x.modalidade)}</div><div style="font-size:13px;font-weight:600;color:${x.confirmado ? 'var(--green)' : 'var(--amber)'}">${esc(x.data)} · ${x.confirmado ? 'confirmado' : 'em verificação'}</div></div><div class="v">${eur(x.valor)}</div></div>`).join('')
+    : `<div class="li"><div><div>${esc(p.nome.split(' ')[0])}</div><div class="hint">Ainda sem pagamentos</div></div><div class="v hint">—</div></div>`).join('') + '</div>';
+  return h;
+}
+function htmlPrecario(f, interativo) {
+  return f.pessoas.map(p => {
+    if (p.desconto.isento) return `<div class="card"><b>${esc(p.nome)}</b><span class="pill p-ex" style="align-self:flex-start">Isento de mensalidades</span><div class="hint">Paga apenas a taxa de inscrição (15,00 €).</div></div>`;
+    const d = p.desconto, pend = (f.pedidosSocio || []).includes(String(p.ni)) || d.socio === 'Pendente';
+    const rows = (p.precario || []).map(r => `<tr class="${r.seu ? 'me' : ''}"><td>${r.vezes ? r.vezes + ' vez' + (r.vezes > 1 ? 'es' : '') : 'Competição'}${r.seu ? ' · o seu' : ''}</td><td>${r.mensal != null ? eur(r.mensal) : '—'}</td><td>${r.trimestral != null ? eur(r.trimestral) : '—'}</td><td>${r.anual != null ? eur(r.anual) : '—'}</td></tr>`).join('');
+    const soc = d.socio === 'S' ? '<span style="color:var(--green);font-weight:600">Sim · 5%</span>' : pend ? '<span style="color:var(--amber);font-weight:600">Por confirmar</span>' : '<span>Não</span>';
+    const form = interativo && d.socio !== 'S' && !pend ? `<form class="card" style="padding:12px 0 0;border-top:1px solid var(--soft);border-radius:0" data-socio="${esc(p.ni)}" novalidate><b>É sócio do Clube Naval?</b><div class="hint">${d.familia ? 'Ser sócio acumula mais 5% com o desconto de família (fica com 10%).' : 'Ser sócio dá 5% de desconto.'} Indique o n.º de sócio: o pedido segue para a Secção de Natação, que confirma e atualiza o preçário.</div><div class="field"><label for="soc${esc(p.ni)}">N.º de sócio</label><input id="soc${esc(p.ni)}" inputmode="numeric" autocomplete="off"></div><div class="err" data-err></div><button class="btn" type="submit">Enviar à Secção de Natação</button></form>`
+      : pend ? '<div class="hint" style="color:var(--amber)">Pedido de sócio enviado à Secção de Natação · aguarda confirmação.</div>' : '';
+    return `<div class="card"><b>${esc(p.nome)}${p.turma ? ' · ' + esc(p.turma) : ''}</b>
+    <div class="row"><span>Familiar direto inscrito</span><span>${d.familia ? '<span style="color:var(--green);font-weight:600">Sim · 5%</span>' : 'Não'}</span></div>
+    <div class="row"><span>Sócio do clube</span>${soc}</div>
+    <div class="row" style="border-top:1px solid var(--soft);padding-top:6px"><b style="color:var(--ink)">Desconto aplicado</b><b>${d.pct}%</b></div>
+    <table class="p"><thead><tr><th>Por semana</th><th>Mês</th><th>Trimestre</th><th>Ano</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="hint">Valores que vai pagar${d.pct ? ', já com ' + d.pct + '% de desconto' : ''}. Taxa de inscrição: 15,00 € (sem desconto). Setembro não tem desconto.</div>${form}</div>`;
+  }).join('') + '<div class="hint" style="padding:0 4px">Trimestres: out–dez, jan–mar, abr–jun. Quem entra a meio paga até ao fim do trimestre.</div>';
+}
+function ligarPagamentos(v) {
+  v.querySelectorAll('[data-goprec]').forEach(b => b.onclick = () => go('precos'));
+  v.querySelectorAll('[data-comp]').forEach(b => b.onclick = () => abrirComprovativo(Number(b.dataset.comp)));
+}
+function ligarSocio(v) {
+  v.querySelectorAll('form[data-socio]').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault(); const n = f.querySelector('input').value.trim(), er = f.querySelector('[data-err]'), b = f.querySelector('button');
+    if (!/^\d{1,6}$/.test(n)) { er.textContent = 'Escreva só o número de sócio (algarismos).'; return; }
+    busy(b, true, 'A enviar…');
+    try { const r = await call('enviarPedidoSocio', token, f.dataset.socio, n); if (!r.ok) throw new Error(r.erro);
+      dados.pedidosSocio = (dados.pedidosSocio || []).concat(f.dataset.socio); render(); toast('Pedido enviado à Secção de Natação. Depois de confirmado, o preçário é atualizado.'); }
+    catch (err) { er.textContent = err.message; busy(b, false); }
+  }));
+}
+
+// ---------- Comprovativo ----------
+function abrirComprovativo(i) {
+  const p = dados.pessoas[i] || dados.pessoas[0];
+  const ops = dados.pessoas.map((x, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${esc(x.nome)} (${esc(x.ni)})</option>`).join('');
+  $('m-body').innerHTML = `<h2 class="t" id="m-t">Enviar comprovativo</h2>
+  <form id="f-comp" novalidate style="display:flex;flex-direction:column;gap:12px">
+  <div class="field"><label for="c-p">Praticante</label><select id="c-p">${ops}</select></div>
+  <div class="field"><label for="c-v">Valor pago (€)</label><input id="c-v" inputmode="decimal" value="${p.porPagar.total ? String(p.porPagar.total.toFixed(2)).replace('.', ',') : ''}"></div>
+  <div class="field"><label for="c-d">Refere-se a</label><input id="c-d" value="${esc(p.porPagar.itens.map(x => x.desc).join(' + '))}"></div>
+  <div class="field"><label for="c-f">Foto ou PDF do comprovativo</label><input id="c-f" type="file" accept="image/*,application/pdf"></div>
+  <div class="err" id="c-e" role="alert"></div>
+  <button class="btn" type="submit">Enviar à Secção de Natação</button>
+  <button class="btn ghost" type="button" id="c-x">Cancelar</button>
+  <div class="hint">O pagamento fica "em verificação" até a secção o confirmar no extrato bancário.</div></form>`;
+  $('modal').classList.add('on'); $('c-v').focus();
+  $('c-x').onclick = fecharModal;
+  $('c-p').onchange = () => { const q = dados.pessoas[Number($('c-p').value)]; $('c-v').value = q.porPagar.total ? q.porPagar.total.toFixed(2).replace('.', ',') : ''; $('c-d').value = q.porPagar.itens.map(x => x.desc).join(' + '); };
+  $('f-comp').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('f-comp').querySelector('button[type=submit]'), er = $('c-e'); er.textContent = '';
+    const q = dados.pessoas[Number($('c-p').value)], file = $('c-f').files[0], val = $('c-v').value.trim();
+    if (!/^\d+([.,]\d{1,2})?$/.test(val)) { er.textContent = 'Escreva o valor pago (ex.: 43,50).'; return; }
+    if (!file) { er.textContent = 'Escolha a foto ou o PDF do comprovativo.'; return; }
+    if (file.size > 8 * 1048576) { er.textContent = 'O ficheiro é grande demais (máx. 8 MB).'; return; }
+    busy(b, true, 'A enviar…');
+    try {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+      const r = await call('enviarComprovativo', token, q.ni, val.replace(',', '.'), $('c-d').value, {nome: file.name, tipo: file.type || 'application/octet-stream', b64});
+      if (!r.ok) throw new Error(r.erro);
+      fecharModal(); toast('Comprovativo enviado à Secção de Natação. Obrigado!');
+    } catch (err) { er.textContent = err.message || 'Não foi possível enviar. Tente de novo.'; busy(b, false); }
+  });
+}
+function fecharModal() { $('modal').classList.remove('on'); $('m-body').innerHTML = ''; }
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) fecharModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+// ---------- Avisos (praticante) ----------
+async function vAvisosPrat(v) {
+  v.innerHTML = '<div class="loading">A carregar avisos…</div>';
+  let l; try { l = await call('avisosPraticante', token); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  if (!l.length) { v.innerHTML = '<div class="card"><b>Sem avisos</b><div class="hint">Os avisos da Secção de Natação para si ou para a sua turma aparecem aqui.</div></div>'; return; }
+  v.innerHTML = l.map(a => `<article class="card ${a.urgente ? 'urg' : ''}">
+    <div class="row"><span style="display:flex;gap:8px;align-items:center">${a.lido ? '' : '<span class="dot" aria-label="Novo"></span>'}${a.urgente ? '<span class="pill urgtag">Urgente</span>' : `<span class="pill p-ex">${esc(a.para)}</span>`}</span><span class="hint">${esc(a.data)}</span></div>
+    <b style="font-size:17px">${esc(a.titulo)}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.texto)}</div>
+    ${a.urgente ? `<div class="hint">${esc(a.para)}</div>` : ''}</article>`).join('') +
+    '<div class="hint" style="padding:0 4px">Tem dúvidas sobre um aviso? Escreva à secção no separador Mensagens.</div>';
+  const novos = l.filter(a => !a.lido).map(a => a.id);
+  if (novos.length) { try { await call('marcarAvisosLidos', token, novos); } catch (_) {} atualizarResumo(); }
+}
+
+// ---------- Mensagens (praticante) ----------
+async function vMsgPrat(v) {
+  v.innerHTML = '<div class="loading">A carregar mensagens…</div>';
+  let f; try { f = await call('mensagensPraticante', token); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  v.innerHTML = `<div class="card"><b>Conversa com a Secção de Natação</b><div class="hint">Escreva aqui dúvidas, pedidos, sugestões ou a sua opinião. A secção responde nesta conversa.</div></div>
+  <div class="bubbles" id="fio">${f.length ? f.map(m => `<div class="bub ${m.de === 'Praticante' ? 'me' : 'them'}">${m.tipo && m.tipo !== 'Mensagem' ? '<b>' + esc(m.tipo) + ':</b> ' : ''}${esc(m.texto)}<small>${m.de === 'Praticante' ? 'Você' : 'Secção de Natação'} · ${esc(m.data)}</small></div>`).join('') : '<div class="hint" style="text-align:center">Ainda não há mensagens.</div>'}</div>
+  <form class="card" id="f-msg" novalidate>
+  <div class="chips" role="group" aria-label="Tipo de mensagem">${['Mensagem','Sugestão','Opinião'].map((t, i) => `<button type="button" class="chip" data-t="${t}" aria-pressed="${i === 0}">${t === 'Opinião' ? 'Opinião sobre a app' : t}</button>`).join('')}</div>
+  <div class="field"><label for="m-t2">A sua mensagem</label><textarea id="m-t2" rows="4"></textarea></div>
+  <div class="err" id="m-e" role="alert"></div><button class="btn" type="submit">Enviar à Secção de Natação</button></form>`;
+  let tipo = 'Mensagem';
+  v.querySelectorAll('.chip').forEach(c => c.onclick = () => { tipo = c.dataset.t; v.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  $('fio').lastElementChild && $('fio').lastElementChild.scrollIntoView({block: 'nearest'});
+  $('f-msg').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('f-msg').querySelector('button[type=submit]'); $('m-e').textContent = '';
+    busy(b, true, 'A enviar…');
+    try { const r = await call('enviarMensagem', token, tipo, $('m-t2').value); if (!r.ok) throw new Error(r.erro); await vMsgPrat(v); toast('Mensagem enviada à Secção de Natação.'); }
+    catch (err) { $('m-e').textContent = err.message; busy(b, false); }
+  });
+  atualizarResumo();
+}
+
+// ---------- Secção ----------
+let entradas = null, filtroT = 'Todos', filtroE = 'Por tratar';
+async function vEntradas(v) {
+  v.innerHTML = '<div class="loading">A carregar…</div>';
+  try { entradas = await call('listarEntradas', token); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  desenharEntradas(v);
+}
+function desenharEntradas(v) {
+  const tipos = ['Todos','Comprovativo','Pedido de sócio','Sugestão','Opinião'];
+  const lista = entradas.filter(x => (filtroT === 'Todos' || x.tipo === filtroT) && (filtroE === 'Todos' || (filtroE === 'Por tratar' ? x.estado !== 'Tratado' : x.estado === 'Tratado')));
+  const novos = entradas.filter(x => x.estado === 'Novo').length;
+  v.innerHTML = htmlPush() + `<div class="sum"><div><span>Novas</span><b>${novos}</b></div><div><span>Por tratar</span><b>${entradas.filter(x => x.estado !== 'Tratado').length}</b></div></div>
+  <div class="chips" role="group" aria-label="Tipo">${tipos.map(t => `<button type="button" class="chip" data-ft="${t}" aria-pressed="${t === filtroT}">${t === 'Todos' ? 'Tudo' : t}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Estado">${['Por tratar','Tratado','Todos'].map(t => `<button type="button" class="chip" data-fe="${t}" aria-pressed="${t === filtroE}">${t === 'Tratado' ? 'Tratados' : t}</button>`).join('')}</div>
+  ${lista.length ? lista.map(x => `<div class="card" data-id="${esc(x.id)}">
+    <div class="row"><span class="pill ${x.tipo === 'Comprovativo' ? 'p-due' : 'p-ex'}">${esc(x.tipo)}</span><span class="hint">${esc(x.data)}</span></div>
+    ${x.nome ? `<b>${esc(x.nome)} ${x.ni ? '· N.º ' + esc(x.ni) : ''}</b>` : `<b>${esc(x.email)}</b>`}
+    ${x.valor !== '' && x.valor != null ? `<div class="row"><span>Valor indicado</span><span>${eur(x.valor)}</span></div>` : ''}
+    ${x.descricao ? `<div style="white-space:pre-wrap;font-size:15px">${esc(x.descricao)}</div>` : ''}
+    <div class="hint">Enviado por ${esc(x.email)}</div>
+    ${/^https:\/\//.test(x.ficheiro || '') ? `<a class="btn ghost" href="${esc(x.ficheiro)}" target="_blank" rel="noopener">Abrir comprovativo</a>` : ''}
+    <div class="field"><label for="es-${esc(x.id)}">Estado</label><select id="es-${esc(x.id)}">${['Novo','A ver','Tratado'].map(s => `<option ${s === x.estado ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    <div class="field"><label for="no-${esc(x.id)}">Nota interna</label><input id="no-${esc(x.id)}" value="${esc(x.nota || '')}"></div>
+    ${x.por ? `<div class="hint">Último a mexer: ${esc(x.por)}</div>` : ''}
+    <button class="btn" type="button" data-save>Guardar</button><div class="ok" data-msg role="status"></div></div>`).join('') : '<div class="card hint">Nada para mostrar com estes filtros.</div>'}`;
+  ligarPushUI(v);
+  v.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { filtroT = b.dataset.ft; desenharEntradas(v); });
+  v.querySelectorAll('[data-fe]').forEach(b => b.onclick = () => { filtroE = b.dataset.fe; desenharEntradas(v); });
+  v.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+    const c = b.closest('[data-id]'), id = c.dataset.id, est = c.querySelector('select').value, nota = c.querySelector('input').value;
+    busy(b, true, 'A guardar…');
+    try { const r = await call('atualizarEntrada', token, id, est, nota); if (!r.ok) throw new Error(r.erro); const x = entradas.find(e => e.id === id); x.estado = est; x.nota = nota; x.por = email; c.querySelector('[data-msg]').textContent = 'Guardado.'; }
+    catch (err) { c.querySelector('[data-msg]').textContent = err.message; }
+    busy(b, false);
+  });
+}
+function vPessoas(v) {
+  v.innerHTML = `<form class="card" id="f-q" novalidate><div class="field"><label for="q">Procurar por nome, n.º ou email</label><input id="q" autocomplete="off"></div><button class="btn" type="submit">Procurar</button></form><div id="res" style="display:flex;flex-direction:column;gap:10px"></div>`;
+  $('f-q').addEventListener('submit', async e => {
+    e.preventDefault(); const r = $('res'); r.innerHTML = '<div class="loading">A procurar…</div>';
+    try {
+      const l = await call('procurarPraticante', token, $('q').value);
+      r.innerHTML = l.length ? '<div class="list">' + l.map(p => `<button type="button" class="li" style="width:100%;background:none;border:none;border-bottom:1px solid var(--soft);text-align:left;cursor:pointer" data-ni="${esc(p.ni)}"><div><div>${esc(p.nome)}</div><div class="hint">N.º ${esc(p.ni)} · ${esc(p.turma)}</div></div><span class="link">Ver</span></button>`).join('') + '</div>' : '<div class="card hint">Ninguém encontrado.</div>';
+      r.querySelectorAll('[data-ni]').forEach(b => b.onclick = async () => {
+        r.innerHTML = '<div class="loading">A carregar…</div>';
+        try { const f = await call('verFamiliaSeccao', token, b.dataset.ni);
+          r.innerHTML = `<div class="hint">Vista igual à do praticante · conta: ${esc(f.email || 'sem email')}</div>` + (f.email ? `<button class="btn ghost" type="button" id="b-conv">Abrir conversa com esta família</button>` : '') + htmlInicio(f) + '<h3 class="sec">Pagamentos</h3>' + htmlPagamentos(f, false) + '<h3 class="sec">Preçário</h3>' + htmlPrecario(f, false);
+          if ($('b-conv')) $('b-conv').onclick = () => { tab = 'msg'; $('tabs').querySelectorAll('button').forEach(x => x.dataset.tab === 'msg' ? x.setAttribute('aria-current','page') : x.removeAttribute('aria-current')); abrirConversa($('view'), f.email); };
+        } catch (err) { r.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; }
+      });
+    } catch (err) { r.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; }
+  });
+}
+async function vCorrecoes(v) {
+  v.innerHTML = '<div class="loading">A verificar o Pagamentos…</div>';
+  try {
+    const l = await call('avisos', token);
+    v.innerHTML = `<div class="card"><b>Pagamentos com NI a rever</b><div class="hint">Linhas do Pagamentos em que o NI falta ou não corresponde ao nome no Inscritos. A app tenta ligá-las pelo nome, mas convém corrigir.</div></div>` +
+      (l.length ? '<div class="list">' + l.map(a => `<div class="li"><div><div>#${esc(a.reg)} · ${esc(a.nome)}</div><div class="hint">${esc(a.problema)}</div></div></div>`).join('') + '</div>' : '<div class="card ok">Sem avisos.</div>');
+  } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; }
+}
+
+// ---------- Avisos (secção) ----------
+let turmasCache = null;
+async function vAvisosSec(v) {
+  v.innerHTML = '<div class="loading">A carregar…</div>';
+  let lista;
+  try { [lista, turmasCache] = await Promise.all([call('listarAvisosSeccao', token), turmasCache ? Promise.resolve(turmasCache) : call('listaTurmas', token)]); }
+  catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  const pessoas = new Map();
+  v.innerHTML = `<form class="card" id="f-av" novalidate><b style="font-size:17px">Novo aviso</b>
+  <div class="field"><label for="av-t">Título</label><input id="av-t" maxlength="120" placeholder="Ex.: Não há aula na quinta-feira"></div>
+  <div class="field"><label for="av-x">Texto</label><textarea id="av-x" rows="5"></textarea></div>
+  <div class="field"><span style="font-size:14px;font-weight:600">Para quem</span><div class="chips" role="group" aria-label="Para quem">${['Todos','Turmas','Pessoas'].map((t, i) => `<button type="button" class="chip" data-d="${t}" aria-pressed="${i === 0}">${t === 'Todos' ? 'Todos os praticantes' : t}</button>`).join('')}</div></div>
+  <fieldset id="av-turmas" hidden style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><legend class="hint">Escolha as turmas</legend><div class="grid2">${turmasCache.map(t => `<label class="check"><input type="checkbox" value="${esc(t.turma)}">${esc(t.turma)} <span class="hint">(${t.n})</span></label>`).join('')}</div></fieldset>
+  <div id="av-pessoas" hidden style="display:flex;flex-direction:column;gap:8px"><div class="field"><label for="av-q">Procurar praticante</label><input id="av-q" autocomplete="off" placeholder="Nome ou n.º"></div><div id="av-res"></div><div id="av-sel" class="chips"></div></div>
+  <label class="check"><input type="checkbox" id="av-u">Urgente (fica em destaque no início da app)</label>
+  <label class="check"><input type="checkbox" id="av-p" checked>Enviar notificação para o telemóvel (de quem ativou as notificações)</label>
+  <label class="check"><input type="checkbox" id="av-e">Enviar também por email <span class="hint" id="av-c"></span></label>
+  <div class="field"><label for="av-d">Mostrar até (opcional)</label><input id="av-d" type="date"></div>
+  <div class="err" id="av-err" role="alert"></div><button class="btn" type="submit">Publicar aviso</button></form>
+  <h3 class="sec">Avisos publicados</h3>
+  ${lista.length ? lista.map(a => `<div class="card ${a.urgente && a.ativo ? 'urg' : ''}" style="${a.ativo ? '' : 'opacity:.6'}">
+    <div class="row"><span>${a.urgente ? '<span class="pill urgtag">Urgente</span> ' : ''}<span class="pill p-ex">${esc(a.tipo === 'Todos' ? 'Todos' : a.tipo + ': ' + a.alvos)}</span></span><span class="hint">${esc(a.data)}</span></div>
+    <b>${esc(a.titulo)}</b><div style="white-space:pre-wrap;font-size:15px">${esc(a.texto)}</div>
+    <div class="hint">Lido por ${a.lidos} conta${a.lidos === 1 ? '' : 's'} · email: ${esc(a.email)}${a.expira ? ' · até ' + esc(a.expira) : ''} · por ${esc(a.autor)}</div>
+    ${a.ativo ? `<button class="btn ghost" type="button" data-ret="${esc(a.id)}">Retirar da app</button>` : '<span class="hint">Retirado</span>'}</div>`).join('') : '<div class="card hint">Ainda não há avisos.</div>'}`;
+  let dest = 'Todos';
+  const alvos = () => dest === 'Todos' ? [] : dest === 'Turmas' ? [...v.querySelectorAll('#av-turmas input:checked')].map(i => i.value) : [...pessoas.keys()];
+  let tc = 0;
+  const contar = async () => { if (!$('av-e').checked) { $('av-c').textContent = ''; return; } const my = ++tc; $('av-c').textContent = '(a contar…)';
+    try { const c = await call('contarDestinatarios', token, dest, alvos()); if (my !== tc) return; $('av-c').textContent = `(${c.emails} email${c.emails === 1 ? '' : 's'}; hoje ainda pode enviar ${c.quota})`; $('av-c').style.color = c.emails > c.quota ? 'var(--red)' : ''; } catch (_) { $('av-c').textContent = ''; } };
+  v.querySelectorAll('[data-d]').forEach(c => c.onclick = () => { dest = c.dataset.d; v.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === c)); $('av-turmas').hidden = dest !== 'Turmas'; $('av-pessoas').hidden = dest !== 'Pessoas'; $('av-pessoas').style.display = dest === 'Pessoas' ? 'flex' : 'none'; contar(); });
+  $('av-pessoas').style.display = 'none';
+  v.querySelectorAll('#av-turmas input').forEach(i => i.onchange = contar);
+  $('av-e').onchange = contar;
+  const desenharSel = () => { $('av-sel').innerHTML = [...pessoas].map(([ni, n]) => `<span class="tag">${esc(n)}<button type="button" data-rm="${esc(ni)}" aria-label="Tirar ${esc(n)}">×</button></span>`).join(''); $('av-sel').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { pessoas.delete(b.dataset.rm); desenharSel(); contar(); }); };
+  let tq;
+  $('av-q').oninput = () => { clearTimeout(tq); tq = setTimeout(async () => { const q = $('av-q').value.trim(); if (q.length < 2) { $('av-res').innerHTML = ''; return; }
+    const l = await call('procurarPraticante', token, q);
+    $('av-res').innerHTML = l.length ? '<div class="list">' + l.slice(0, 8).map(p => `<button type="button" class="li" style="width:100%;background:none;border:none;border-bottom:1px solid var(--soft);text-align:left;cursor:pointer" data-add="${esc(p.ni)}" data-n="${esc(p.nome)}"><span>${esc(p.nome)} <span class="hint">· ${esc(p.turma)}</span></span><span class="link">Juntar</span></button>`).join('') + '</div>' : '<div class="hint">Ninguém encontrado.</div>';
+    $('av-res').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { pessoas.set(b.dataset.add, b.dataset.n); desenharSel(); $('av-res').innerHTML = ''; $('av-q').value = ''; contar(); }); }, 300); };
+  $('f-av').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('f-av').querySelector('button[type=submit]'); $('av-err').textContent = '';
+    busy(b, true, 'A publicar…');
+    try { const r = await call('publicarAviso', token, {titulo: $('av-t').value, texto: $('av-x').value, tipo: dest, alvos: alvos(), urgente: $('av-u').checked, email: $('av-e').checked, push: $('av-p').checked, expira: $('av-d').value});
+      if (!r.ok) throw new Error(r.erro);
+      await vAvisosSec(v); toast(r.aviso || ('Aviso publicado na app' + (r.enviados ? ', enviado para ' + r.enviados + ' emails' : '') + (r.notificados ? ' e notificado em ' + r.notificados + ' contas' : '') + '.')); }
+    catch (err) { $('av-err').textContent = err.message; busy(b, false); }
+  });
+  v.querySelectorAll('[data-ret]').forEach(b => b.onclick = async () => { busy(b, true); try { await call('retirarAviso', token, b.dataset.ret); vAvisosSec(v); } catch (err) { busy(b, false); } });
+}
+
+// ---------- Mensagens (secção) ----------
+async function vMsgSec(v, abrir) {
+  if (abrir) return abrirConversa(v, abrir);
+  v.innerHTML = '<div class="loading">A carregar conversas…</div>';
+  let l; try { l = await call('conversasSeccao', token); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  v.innerHTML = '<div class="card"><b>Conversas com as famílias</b><div class="hint">Para começar uma conversa, procure o praticante em "Praticantes".</div></div>' +
+    (l.length ? '<div class="list">' + l.map(c => `<button type="button" class="li" style="width:100%;background:none;border:none;border-bottom:1px solid var(--soft);text-align:left;cursor:pointer;align-items:flex-start" data-c="${esc(c.email)}">
+    <div><div style="font-weight:${c.porLer ? 700 : 500}">${esc(c.nomes.join(', ') || c.email)}</div><div class="hint" style="overflow-wrap:anywhere">${esc(c.ultima)}</div><div class="hint" style="font-size:12px">${esc(c.data)}</div></div>
+    ${c.porLer ? `<span class="pill p-due">${c.porLer} nova${c.porLer > 1 ? 's' : ''}</span>` : ''}</button>`).join('') + '</div>' : '<div class="card hint">Ainda não há mensagens.</div>');
+  v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => abrirConversa(v, b.dataset.c));
+}
+async function abrirConversa(v, email) {
+  v.innerHTML = '<div class="loading">A carregar…</div>';
+  let c; try { c = await call('conversaSeccao', token, email); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
+  v.innerHTML = `<button class="link" type="button" id="c-back">‹ Todas as conversas</button>
+  <div class="card"><b>${esc(c.nomes.join(', '))}</b><div class="hint">${esc(c.email)}</div></div>
+  <div class="bubbles" id="fio">${c.mensagens.map(m => `<div class="bub ${m.de === 'Secção' ? 'me' : 'them'}">${m.tipo && m.tipo !== 'Mensagem' ? '<b>' + esc(m.tipo) + ':</b> ' : ''}${esc(m.texto)}<small>${m.de === 'Secção' ? 'Secção (' + esc(m.autor) + ')' : 'Família'} · ${esc(m.data)}</small></div>`).join('') || '<div class="hint" style="text-align:center">Ainda não há mensagens.</div>'}</div>
+  <form class="card" id="f-rsp" novalidate><div class="field"><label for="r-t">Resposta</label><textarea id="r-t" rows="4"></textarea></div>
+  <label class="check"><input type="checkbox" id="r-e" checked>Avisar também por email</label>
+  <div class="err" id="r-err" role="alert"></div><button class="btn" type="submit">Enviar</button></form>`;
+  $('c-back').onclick = () => vMsgSec(v);
+  $('f-rsp').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('f-rsp').querySelector('button[type=submit]'); $('r-err').textContent = '';
+    busy(b, true, 'A enviar…');
+    try { const r = await call('responderMensagem', token, email, $('r-t').value, $('r-e').checked); if (!r.ok) throw new Error(r.erro); await abrirConversa(v, email); toast('Resposta enviada.'); }
+    catch (err) { $('r-err').textContent = err.message; busy(b, false); }
+  });
+  atualizarResumo();
+}
+
+// ---------- Definições ----------
+$('b-defs').onclick = async () => {
+  $('m-body').innerHTML = '<div class="loading">A carregar…</div>'; $('modal').classList.add('on');
+  let d; try { d = await call('definicoes', token); } catch (err) { $('m-body').innerHTML = '<div class="err">' + esc(err.message) + '</div>'; return; }
+  $('m-body').innerHTML = `<h2 class="t" id="m-t">Definições</h2><div class="hint">${esc(d.email)}</div>
+  <div class="card"><b>Como entrar neste aparelho</b><div class="hint">${d.temPin ? 'Está a usar um código pessoal.' : 'Recebe um código por email sempre que entra.'}</div>
+  <form id="f-np" novalidate style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="d1">${d.temPin ? 'Mudar código pessoal' : 'Criar código pessoal'} (6 algarismos)</label><input id="d1" class="big" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+  <div class="field"><label for="d2">Repita o código</label><input id="d2" class="big" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+  <div class="err" id="d-e" role="alert"></div><button class="btn" type="submit">Guardar</button></form>
+  ${d.temPin ? '<button class="btn ghost" type="button" id="d-email">Deixar de usar código pessoal (receber por email)</button>' : ''}</div>
+  <div class="card"><b>Notificações no telemóvel</b><div class="hint">${({granted: 'Ativas neste aparelho.', denied: 'Bloqueadas nas definições do telemóvel ou do navegador.', default: 'Ainda não ativadas.', 'ios-instalar': 'No iPhone, adicione primeiro a app ao ecrã principal.', 'nao-suportado': 'Este navegador não suporta notificações.', off: 'Ainda não disponíveis.'})[estadoPush()]}</div>${estadoPush() === 'default' ? '<button class="btn" type="button" data-push>Ativar notificações</button>' : ''}</div>
+  <button class="btn ghost" type="button" id="d-sair">Sair</button>
+  <button class="btn ghost" type="button" id="d-todos">Sair de todos os aparelhos</button>
+  <div class="hint">"Sair de todos os aparelhos" obriga a entrar de novo com código por email em todo o lado. Use se perdeu ou trocou de telemóvel.</div>
+  <button class="link" type="button" id="d-x">Fechar</button>`;
+  $('d-x').onclick = fecharModal;
+  ligarPushUI($('m-body'));
+  $('f-np').addEventListener('submit', async e => { e.preventDefault(); const a = $('d1').value.trim(), c = $('d2').value.trim();
+    if (!/^\d{6}$/.test(a)) { $('d-e').textContent = 'O código tem de ter 6 algarismos.'; return; } if (a !== c) { $('d-e').textContent = 'Os dois códigos não são iguais.'; return; }
+    try { const r = await call('definirPin', token, a); if (!r.ok) throw new Error(r.erro); fecharModal(); toast('Código pessoal guardado.'); } catch (err) { $('d-e').textContent = err.message; } });
+  if ($('d-email')) $('d-email').onclick = async () => { await call('definirPreferencia', token, 'email'); fecharModal(); toast('Passa a receber um código por email para entrar.'); };
+  $('d-sair').onclick = async () => { try { await call('sair', token, false); } catch (_) {} fecharModal(); sairLocal(); };
+  $('d-todos').onclick = async () => { try { await call('sair', token, true); } catch (_) {} fecharModal(); sairLocal(); };
+};
+
+// ---------- Arranque ----------
+if (token) entrarNaApp(); else mostrarForm('f-email');
+}
+</script>
+</body>
+</html>

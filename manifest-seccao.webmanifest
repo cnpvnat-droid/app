@@ -1,0 +1,17 @@
+{
+  "name": "CNPV Natação · Secção",
+  "short_name": "CNPV Secção",
+  "description": "Área da Secção de Natação do Clube Naval da Praia da Vitória.",
+  "lang": "pt-PT",
+  "id": "./?app=seccao",
+  "start_url": "./?app=seccao",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F6F8",
+  "theme_color": "#0B6E78",
+  "icons": [
+    { "src": "icons/seccao-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/seccao-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
