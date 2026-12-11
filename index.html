@@ -163,7 +163,7 @@ table.p tr.me td{background:var(--tealbg);font-weight:700;color:var(--teal)}
 
 <!-- APP -->
 <section class="screen" id="s-app">
-<div class="top"><div><h2 id="h-title"></h2><div class="hint" id="h-sub"></div></div><button class="link" type="button" id="b-defs" aria-label="Definições">Definições</button></div>
+<div class="top"><div><h2 id="h-title"></h2><div class="hint" id="h-sub"></div><div class="hint" id="h-upd" hidden style="color:var(--teal)">A atualizar…</div></div><button class="link" type="button" id="b-defs" aria-label="Definições">Definições</button></div>
 <div class="body" id="view"></div>
 </section>
 
@@ -312,7 +312,7 @@ $('f-escolha').addEventListener('submit', async e => {
 });
 $('b-semPin').addEventListener('click', async () => { try { await call('definirPreferencia', token, 'email'); } catch (_) {} entrarNaApp(); });
 
-function sairLocal() { token = null; store.del(K.tok); dados = null; tab = null; pushId = null; if (osPronto) OneSignalDeferred.push(OS => OS.logout()); $('tabs').style.display = 'none'; show('s-login'); mostrarForm('f-email'); }
+function sairLocal() { token = null; store.del(K.tok); store.del(KC); entradas = null; resumo = {}; dados = null; tab = null; pushId = null; if (osPronto) OneSignalDeferred.push(OS => OS.logout()); $('tabs').style.display = 'none'; show('s-login'); mostrarForm('f-email'); }
 
 // ---------- Navegação ----------
 const ICON = {
@@ -332,33 +332,64 @@ const TABS = APP === 'seccao'
 $('tabs').style.gridTemplateColumns = 'repeat(' + TABS.length + ',minmax(0,1fr))';
 $('tabs').innerHTML = TABS.map(t => `<button type="button" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg>${t[1]}<span class="bdg" data-bdg="${t[0]}" hidden></span></button>`).join('');
 let resumo = {};
-async function atualizarResumo() {
-  try { resumo = await call(APP === 'seccao' ? 'resumoSeccao' : 'resumoPraticante', token); } catch (_) { return; }
-  const map = APP === 'seccao' ? {entradas: resumo.entradas, msg: resumo.mensagens} : {avisos: resumo.avisos, msg: resumo.mensagens};
-  document.querySelectorAll('[data-bdg]').forEach(b => { const n = map[b.dataset.bdg] || 0; b.hidden = !n; b.textContent = n > 9 ? '9+' : n; const btn = b.parentElement; btn.setAttribute('aria-label', btn.textContent.replace(/\d+\+?$/, '').trim() + (n ? ', ' + n + ' por ler' : '')); });
+let resumoEm = 0;
+async function atualizarResumo(forcar) {
+  if (!forcar && Date.now() - resumoEm < 5000) return;
+  resumoEm = Date.now();
+  try { resumo = await call(APP === 'seccao' ? 'resumoSeccao' : 'resumoPraticante', token); } catch (_) { resumoEm = 0; return; }
+  aplicarResumo();
   if (APP !== 'seccao' && tab === 'inicio' && dados) render();
 }
+function aplicarResumo() {
+  const map = APP === 'seccao' ? {entradas: resumo.entradas, msg: resumo.mensagens} : {avisos: resumo.avisos, msg: resumo.mensagens};
+  document.querySelectorAll('[data-bdg]').forEach(b => { const n = map[b.dataset.bdg] || 0; b.hidden = !n; b.textContent = n > 9 ? '9+' : n; const btn = b.parentElement; btn.setAttribute('aria-label', btn.textContent.replace(/\d+\+?$/, '').trim() + (n ? ', ' + n + ' por ler' : '')); });
+}
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token && tab) atualizarResumo(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (token && TABS.some(t => t[0] === h) && h !== tab) go(h); });
-function go(t) {
+function go(t, semResumo) {
   tab = t;
   if (location.hash.slice(1) !== t) history.replaceState(null, '', location.pathname + location.search + '#' + t);
   $('tabs').querySelectorAll('button').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
-  window.scrollTo(0,0); render(); if (token) atualizarResumo();
+  window.scrollTo(0,0); render(); if (token && !semResumo) atualizarResumo();
 }
 
+// Abre logo com os últimos dados guardados neste aparelho e atualiza em fundo (um só pedido: arranque).
+const KC = 'cnpv_cache_' + APP;
+let entradasPre = null;
+function cabecalho() {
+  if (APP === 'seccao') { $('h-title').textContent = 'Secção de Natação'; $('h-sub').textContent = email; return; }
+  const n = dados ? dados.pessoas.length : 0;
+  $('h-title').textContent = 'Olá!'; $('h-sub').textContent = n > 1 ? 'A sua família no CNPV · ' + n + ' praticantes' : 'A sua inscrição no CNPV';
+}
+function aAtualizar(on) { const e = $('h-upd'); if (e) e.hidden = !on; }
 async function entrarNaApp(msg) {
   show('s-app'); $('tabs').style.display = 'grid';
-  $('view').innerHTML = '<div class="loading">A carregar…</div>';
-  ligarPush();
   const pedido = location.hash.slice(1);
-  if (APP === 'seccao') { $('h-title').textContent = 'Secção de Natação'; $('h-sub').textContent = email; go(TABS.some(t => t[0] === pedido) ? pedido : 'entradas'); if (msg) toast(msg); return; }
+  const inicial = TABS.some(t => t[0] === pedido) ? pedido : TABS[0][0];
+  let guardado = null; try { guardado = JSON.parse(store.get(KC) || 'null'); } catch (_) {}
+  if (guardado && guardado.email === email) {
+    if (APP === 'seccao') entradas = guardado.entradas; else dados = guardado.familia;
+    resumo = guardado.resumo || {}; cabecalho(); aplicarResumo();
+    if (APP === 'seccao') { entradasPre = entradas; }
+    tab = null; go(inicial, true);
+  } else { $('view').innerHTML = '<div class="loading">A carregar os seus dados…</div>'; }
+  aAtualizar(true);
   try {
-    dados = await call('obterFamilia', token);
-    const n = dados.pessoas.length;
-    $('h-title').textContent = 'Olá!'; $('h-sub').textContent = n > 1 ? 'A sua família no CNPV · ' + n + ' praticantes' : 'A sua inscrição no CNPV';
-    await atualizarResumo(); go(TABS.some(t => t[0] === pedido) ? pedido : 'inicio'); if (msg) toast(msg);
-  } catch (err) { $('view').innerHTML = '<div class="card"><b>Não foi possível carregar os seus dados.</b><div class="hint">' + esc(err.message) + '</div><button class="btn" type="button" id="b-retry">Tentar de novo</button></div>'; const r = $('b-retry'); if (r) r.onclick = () => entrarNaApp(); }
+    const r = await call('arranque', token);
+    resumo = r.resumo || {}; resumoEm = Date.now(); aplicarResumo();
+    if (r.push && r.push.id) { pushId = r.push.id; if (osPronto) OneSignalDeferred.push(OS => OS.login(pushId)); }
+    if (APP === 'seccao') { entradas = r.entradas; store.set(KC, JSON.stringify({ email, entradas: r.entradas, resumo })); }
+    else { dados = r.familia; store.set(KC, JSON.stringify({ email, familia: r.familia, resumo })); }
+    cabecalho();
+    if (!tab) go(inicial, true);
+    else if (APP === 'seccao' ? tab === 'entradas' : ['inicio', 'pag', 'precos'].includes(tab)) { if (APP === 'seccao') { entradasPre = entradas; } render(); }
+    if (msg) toast(msg);
+  } catch (err) {
+    if (!dados && !entradas) { $('view').innerHTML = '<div class="card"><b>Não foi possível carregar os seus dados.</b><div class="hint">' + esc(err.message) + '</div><button class="btn" type="button" id="b-retry">Tentar de novo</button></div>'; const rb = $('b-retry'); if (rb) rb.onclick = () => entrarNaApp(); }
+    else if (token) toast('Sem ligação: está a ver os últimos dados guardados neste aparelho.');
+  }
+  aAtualizar(false);
 }
 function toast(m) { const d = document.createElement('div'); d.className = 'card ok'; d.setAttribute('role','status'); d.textContent = m; $('view').prepend(d); setTimeout(() => d.remove(), 6000); }
 
@@ -507,7 +538,7 @@ async function vAvisosPrat(v) {
     ${a.urgente ? `<div class="hint">${esc(a.para)}</div>` : ''}</article>`).join('') +
     '<div class="hint" style="padding:0 4px">Tem dúvidas sobre um aviso? Escreva à secção no separador Mensagens.</div>';
   const novos = l.filter(a => !a.lido).map(a => a.id);
-  if (novos.length) { try { await call('marcarAvisosLidos', token, novos); } catch (_) {} atualizarResumo(); }
+  if (novos.length) { try { await call('marcarAvisosLidos', token, novos); } catch (_) {} atualizarResumo(true); }
 }
 
 // ---------- Mensagens (praticante) ----------
@@ -529,12 +560,13 @@ async function vMsgPrat(v) {
     try { const r = await call('enviarMensagem', token, tipo, $('m-t2').value); if (!r.ok) throw new Error(r.erro); await vMsgPrat(v); toast('Mensagem enviada à Secção de Natação.'); }
     catch (err) { $('m-e').textContent = err.message; busy(b, false); }
   });
-  atualizarResumo();
+  atualizarResumo(true);
 }
 
 // ---------- Secção ----------
 let entradas = null, filtroT = 'Todos', filtroE = 'Por tratar';
 async function vEntradas(v) {
+  if (entradasPre) { entradas = entradasPre; entradasPre = null; desenharEntradas(v); return; }
   v.innerHTML = '<div class="loading">A carregar…</div>';
   try { entradas = await call('listarEntradas', token); } catch (err) { v.innerHTML = '<div class="card err">' + esc(err.message) + '</div>'; return; }
   desenharEntradas(v);
@@ -672,7 +704,7 @@ async function abrirConversa(v, email) {
     try { const r = await call('responderMensagem', token, email, $('r-t').value, $('r-e').checked); if (!r.ok) throw new Error(r.erro); await abrirConversa(v, email); toast('Resposta enviada.'); }
     catch (err) { $('r-err').textContent = err.message; busy(b, false); }
   });
-  atualizarResumo();
+  atualizarResumo(true);
 }
 
 // ---------- Definições ----------
